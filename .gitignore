@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+# Google's downloadable OAuth client files, tokens and databases
+client_secret*.json
+*token*.json
+*.sqlite3
+*.sqlite3-*
+*.pem
+# Footage, rendered clips, downloaded models and sign-in tokens never go into git.
+media/
+data/
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+.DS_Store

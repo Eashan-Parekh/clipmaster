@@ -1,0 +1,69 @@
+/* ------------------------------------------------------------ keyframes */
+@keyframes fade { from { opacity: 0; } }
+@keyframes lift { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: scaleY(0.05); } }
+@keyframes blink { 50% { opacity: 0.35; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(189 61 18 / 0.55); } 100% { box-shadow: 0 0 0 8px rgb(189 61 18 / 0); } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes leave-up { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes enter-up { from { opacity: 0; transform: translateY(22px); } }
+@keyframes leave-left { to { opacity: 0; transform: translateX(-48px); } }
+@keyframes enter-right { from { opacity: 0; transform: translateX(48px); } }
+@keyframes leave-right { to { opacity: 0; transform: translateX(48px); } }
+@keyframes enter-left { from { opacity: 0; transform: translateX(-48px); } }
+
+/* ------------------------------------------------------------ dialogs and notices */
+.confirm, .confirm::backdrop { transition: opacity 0.25s, transform 0.35s var(--out), overlay 0.25s allow-discrete, display 0.25s allow-discrete; }
+.confirm:not([open]) { opacity: 0; transform: translateY(12px) scale(0.97); }
+.confirm:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  .confirm[open] { opacity: 0; transform: translateY(12px) scale(0.97); }
+  .confirm[open]::backdrop { opacity: 0; }
+}
+.notice { animation: lift 0.35s var(--out); }
+
+/* ------------------------------------------------------------ view transitions
+   Anything given a view-transition-name travels from its old place to its new one:
+   a project's title and posters between the list and the project, a poster into the
+   player, cards when they are filtered or re-ordered. The rest of the page cross-fades. */
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--swing); }
+::view-transition-old(root) { animation: 0.2s ease both leave-up; }
+::view-transition-new(root) { animation: 0.45s var(--out) 0.08s both enter-up; }
+
+/* The masthead holds still while pages change; only its underline moves. */
+.masthead { view-transition-name: masthead; }
+::view-transition-group(masthead) { z-index: 5; }
+::view-transition-old(masthead) { display: none; }
+::view-transition-new(masthead) { animation: none; }
+::view-transition-group(nav-line) { z-index: 6; }
+
+/* Posters keep their shape while they travel. */
+::view-transition-old(.poster), ::view-transition-new(.poster),
+::view-transition-old(screen), ::view-transition-new(screen) { height: 100%; width: 100%; object-fit: cover; border-radius: 10px; overflow: clip; }
+::view-transition-old(.poster):only-child { animation: 0.2s ease both fade reverse; }
+::view-transition-new(.poster):only-child { animation: 0.4s var(--out) 0.1s both enter-up; }
+::view-transition-old(.title), ::view-transition-new(.title) { width: auto; height: 100%; object-fit: none; object-position: left center; }
+
+/* Switching section, or stepping through clips, slides the way you are going. */
+html[data-motion="next"]::view-transition-old(root), html[data-motion="previous"]::view-transition-old(root) { animation: none; }
+html[data-motion="next"]::view-transition-new(root), html[data-motion="previous"]::view-transition-new(root) { animation: none; }
+html[data-motion="next"]::view-transition-old(section) { animation: 0.22s ease both leave-left; }
+html[data-motion="next"]::view-transition-new(section) { animation: 0.45s var(--out) 0.08s both enter-right; }
+html[data-motion="previous"]::view-transition-old(section) { animation: 0.22s ease both leave-right; }
+html[data-motion="previous"]::view-transition-new(section) { animation: 0.45s var(--out) 0.08s both enter-left; }
+html[data-motion="next"]::view-transition-old(screen) { animation: 0.22s ease both leave-left; }
+html[data-motion="next"]::view-transition-new(screen) { animation: 0.45s var(--out) 0.08s both enter-right; }
+html[data-motion="previous"]::view-transition-old(screen) { animation: 0.22s ease both leave-right; }
+html[data-motion="previous"]::view-transition-new(screen) { animation: 0.45s var(--out) 0.08s both enter-left; }
+
+/* Opening and closing the screening room: the poster grows into the player, the desk follows. */
+html[data-motion="screen"]::view-transition-old(root) { animation: 0.3s ease both fade reverse; }
+html[data-motion="screen"]::view-transition-new(root) { animation: 0.3s ease both fade; }
+html[data-motion="screen"]::view-transition-group(screen) { z-index: 10; }
+html[data-motion="screen"]::view-transition-new(desk):only-child { animation: 0.45s var(--out) 0.15s both enter-right; }
+html[data-motion="screen"]::view-transition-old(desk):only-child { animation: 0.2s ease both leave-right; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
+}
